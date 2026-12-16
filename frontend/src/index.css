@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-background font-sans text-on-surface; }
+  ::selection { background: #dc2626; color: #fff; }
+  h1, h2, h3, h4 { @apply font-headline uppercase; letter-spacing: 0.02em; font-weight: 400; }
+  input, select, textarea { color-scheme: dark; }
+  :focus-visible { outline: 2px solid #dc2626; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-7xl px-4 lg:px-6; }
+  .eyebrow { @apply text-label-sm uppercase tracking-wider text-on-surface-variant; }
+  .red-rule { @apply block h-[2px] w-8 bg-primary; }
+  .card { @apply rounded border border-outline-variant bg-surface-container; }
+  .card-header { @apply flex items-center justify-between border-b border-outline-variant px-5 py-4; }
+  .input {
+    @apply w-full rounded border border-outline-variant bg-surface-lowest px-3.5 py-2.5 text-sm text-on-surface placeholder:text-steel-700
+      transition-colors duration-state focus:border-outline focus:outline-none focus:ring-1 focus:ring-primary/40;
+  }
+  .input-error { @apply border-primary focus:border-primary; }
+  .label { @apply mb-1.5 block text-label-md text-on-surface; }
+  .mono { @apply font-mono tabular-nums; }
+  .chip { @apply inline-flex items-center rounded border px-3 py-1.5 text-label-md uppercase tracking-wider transition-colors duration-state; }
+  .table-head { @apply border-b border-outline-variant text-left text-label-sm uppercase tracking-wider text-on-surface-variant; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+}
