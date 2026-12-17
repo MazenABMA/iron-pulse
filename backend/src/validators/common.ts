@@ -20,6 +20,11 @@ export const phoneField = z
   .trim()
   .regex(/^\+?[0-9\s\-()]{7,20}$/, 'Enter a valid phone number');
 
+export const addressField = z
+  .string({ required_error: 'Address is required' })
+  .transform(cleanMultiline)
+  .pipe(z.string().min(5, 'Enter your full address').max(300, 'Address is too long'));
+
 export const passwordField = z
   .string({ required_error: 'Password is required' })
   .min(8, 'Password must be at least 8 characters')

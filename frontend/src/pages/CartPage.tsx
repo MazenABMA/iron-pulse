@@ -4,7 +4,6 @@ import { FileText, ShoppingBag, Trash2 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useSettings } from '../context/SettingsContext';
 import { useToast } from '../context/ToastContext';
-import { useAuth } from '../context/AuthContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { ApiError } from '../services/api';
 import { formatMoney } from '../utils/format';
@@ -17,7 +16,6 @@ export default function CartPage() {
   useDocumentTitle('Cart');
   const { cart, loading, setQuantity, remove, clear, pendingIds } = useCart();
   const { settings } = useSettings();
-  const { user } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const money = (v: number) => formatMoney(v, settings.currency);
@@ -35,7 +33,7 @@ export default function CartPage() {
     <Page>
       <PageHeader
         title="Your order cart"
-        subtitle="Review your selected items before generating your PDF order receipt."
+        subtitle="Check your items, then add your details to get your PDF receipt for WhatsApp."
         actions={cart.items.length > 0 && <Button variant="ghost" size="sm" onClick={() => safe(clear, 'Cart cleared')}>Clear cart</Button>}
       />
       {loading ? (
@@ -87,7 +85,7 @@ export default function CartPage() {
             </dl>
             {cart.hasUnavailable && <Alert tone="warning" className="mt-4">Remove unavailable products to continue.</Alert>}
             <Button className="mt-5" fullWidth size="lg" disabled={cart.hasUnavailable} onClick={() => navigate('/checkout')} iconRight={<FileText className="h-4 w-4" />}>
-              {user ? 'Proceed to receipt' : 'Sign in to continue'}
+              Continue to your details
             </Button>
             <Button className="mt-2" fullWidth size="lg" variant="secondary" to="/products">Continue shopping</Button>
             <p className="mt-4 text-[11px] leading-relaxed text-on-surface-variant">Final price and availability are confirmed by our team on WhatsApp. Totals are recalculated securely on our server.</p>

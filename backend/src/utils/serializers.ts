@@ -7,6 +7,7 @@ export const publicUser = (u: User) => ({
   name: u.name,
   email: u.email,
   phone: u.phone,
+  address: u.address,
   role: u.role,
   createdAt: u.createdAt,
 });
@@ -32,6 +33,7 @@ export const serializeOrder = (o: Order & { items?: OrderItem[] }, settings?: Se
   customerName: o.customerName,
   customerEmail: o.customerEmail,
   customerPhone: o.customerPhone,
+  customerAddress: o.customerAddress,
   subtotal: toMoney(o.subtotal),
   total: toMoney(o.total),
   currency: o.currency,

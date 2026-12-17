@@ -106,10 +106,10 @@ export function Pagination({ pagination, onPage, label }: { pagination: P; onPag
 }
 
 /** Order-request flow stepper (Stitch 05: Review → Customer info → PDF receipt → WhatsApp send). */
-export function OrderSteps({ current }: { current: 1 | 2 | 3 | 4 }) {
-  const steps = ['Review order', 'Customer info', 'PDF receipt', 'WhatsApp send'];
+export function OrderSteps({ current }: { current: 1 | 2 | 3 }) {
+  const steps = ['Cart', 'Your details', 'Receipt & WhatsApp'];
   return (
-    <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <ol className="grid grid-cols-3 gap-2">
       {steps.map((s, i) => {
         const n = i + 1;
         const state = n === current ? 'active' : n < current ? 'done' : 'todo';

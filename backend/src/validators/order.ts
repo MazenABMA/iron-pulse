@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { cleanMultiline, emailField, nameField, phoneField } from './common';
+import { addressField, cleanMultiline, nameField, phoneField } from './common';
 
 export const cartItemSchema = z
   .object({ productId: z.string().uuid('Invalid product'), quantity: z.coerce.number().int().min(1).max(99) })
@@ -7,20 +7,14 @@ export const cartItemSchema = z
 
 export const cartQuantitySchema = z.object({ quantity: z.coerce.number().int().min(1).max(99) }).strict();
 
-export const cartMergeSchema = z
-  .object({
-    items: z
-      .array(z.object({ productId: z.string().uuid(), quantity: z.coerce.number().int().min(1).max(99) }).strict())
-      .max(100),
-  })
-  .strict();
-
-// NOTE: the client never sends prices or totals. Items come from the server-side cart.
+// NOTE: the client never sends prices, totals or the email. Items come from the server-side cart and the
+// receipt email is always the signed-in account's email.
 export const createOrderSchema = z
   .object({
     customerName: nameField,
-    customerEmail: emailField,
     customerPhone: phoneField,
+    customerAddress: addressField,
+    saveToProfile: z.boolean().optional().default(false),
     notes: z.string().transform(cleanMultiline).pipe(z.string().max(1000)).optional().nullable(),
   })
   .strict();

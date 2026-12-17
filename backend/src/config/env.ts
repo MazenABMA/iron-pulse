@@ -21,6 +21,18 @@ const schema = z.object({
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_EXPIRES_IN_DAYS: z.coerce.number().int().positive().default(7),
   BCRYPT_ROUNDS: z.coerce.number().int().min(10).max(15).default(12),
+  // IANA time zone used for dates printed on receipts, e.g. Africa/Cairo.
+  TIMEZONE: z
+    .string()
+    .default('UTC')
+    .refine((tz) => {
+      try {
+        new Intl.DateTimeFormat('en-GB', { timeZone: tz });
+        return true;
+      } catch {
+        return false;
+      }
+    }, 'must be a valid IANA time zone such as Africa/Cairo'),
   SMTP_HOST: z.string().optional().default(''),
   SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_SECURE: bool(false),
@@ -45,4 +57,5 @@ export const paths = {
   uploads: path.resolve(__dirname, '../../uploads'),
   receipts: path.resolve(__dirname, '../../storage/receipts'),
   defaultLogo: path.resolve(__dirname, '../../assets/logo.png'),
+  fonts: path.resolve(__dirname, '../../assets/fonts'),
 };

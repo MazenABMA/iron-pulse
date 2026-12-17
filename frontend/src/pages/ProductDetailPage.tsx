@@ -20,7 +20,7 @@ export default function ProductDetailPage() {
   const { id = '' } = useParams();
   const { data, loading, error, reload } = useFetch(() => api.get<{ product: Product; related: Product[] }>(`/products/${id}`), [id]);
   const [qty, setQty] = useState(1);
-  const { add, pendingIds, setDrawerOpen } = useCart();
+  const { add, pendingIds } = useCart();
   const { settings } = useSettings();
   const toast = useToast();
   useDocumentTitle(data?.product.name);
@@ -54,9 +54,8 @@ export default function ProductDetailPage() {
 
   const onAdd = async () => {
     try {
-      await add(product, qty);
+      if (!(await add(product, qty))) return;
       toast.success('Added to cart', `${qty} × ${product.name}`);
-      setDrawerOpen(true);
       setQty(1);
     } catch (e) {
       toast.error('Could not add to cart', e instanceof ApiError ? e.message : undefined);

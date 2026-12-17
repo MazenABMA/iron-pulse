@@ -10,7 +10,7 @@ import type { Order, Pagination as P, User } from '../../types';
 import { formatDate, formatMoney } from '../../utils/format';
 import { isPhone, passwordIssues } from '../../utils/validation';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Field';
+import { Input, Textarea } from '../../components/ui/Field';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/Feedback';
 import { Page, PageHeader, Pagination, StatusBadge } from '../../components/ui/Misc';
 
@@ -18,7 +18,7 @@ function ProfileCard() {
   const { user, setUser } = useAuth();
   const toast = useToast();
   const [mode, setMode] = useState<'view' | 'edit' | 'password'>('view');
-  const [profile, setProfile] = useState({ name: user?.name ?? '', phone: user?.phone ?? '' });
+  const [profile, setProfile] = useState({ name: user?.name ?? '', phone: user?.phone ?? '', address: user?.address ?? '' });
   const [pw, setPw] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -28,11 +28,12 @@ function ProfileCard() {
     const errs: Record<string, string> = {};
     if (profile.name.trim().length < 2) errs.name = 'Enter your full name';
     if (!isPhone(profile.phone)) errs.phone = 'Enter a valid phone number';
+    if (profile.address.trim() && profile.address.trim().length < 5) errs.address = 'Enter your full delivery address';
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setSaving(true);
     try {
-      const r = await api.patch<{ user: User }>('/auth/profile', { name: profile.name.trim(), phone: profile.phone.trim() });
+      const r = await api.patch<{ user: User }>('/auth/profile', { name: profile.name.trim(), phone: profile.phone.trim(), address: profile.address.trim() });
       setUser(r.user);
       toast.success('Profile updated');
       setMode('view');
@@ -77,7 +78,7 @@ function ProfileCard() {
       <div className="mb-5 flex items-center justify-between">
         <h2 className="text-headline-md text-on-surface">{mode === 'password' ? 'Password' : 'Profile'}</h2>
         {mode === 'view' ? (
-          <button onClick={() => setMode('edit')} className="inline-flex h-7 items-center gap-1.5 rounded border border-outline-variant bg-surface-high px-2.5 text-label-sm uppercase tracking-wider hover:bg-surface-highest">
+          <button onClick={() => { setProfile({ name: user?.name ?? '', phone: user?.phone ?? '', address: user?.address ?? '' }); setMode('edit'); }} className="inline-flex h-7 items-center gap-1.5 rounded border border-outline-variant bg-surface-high px-2.5 text-label-sm uppercase tracking-wider hover:bg-surface-highest">
             <Pencil className="h-3 w-3" /> Edit
           </button>
         ) : (
@@ -90,6 +91,7 @@ function ProfileCard() {
           <div><dt className="text-label-sm uppercase tracking-wider text-on-surface-variant">Full name</dt><dd className="mt-0.5 text-sm text-on-surface">{user?.name}</dd></div>
           <div><dt className="text-label-sm uppercase tracking-wider text-on-surface-variant">Email</dt><dd className="mt-0.5 break-all text-sm text-on-surface">{user?.email}</dd></div>
           <div><dt className="text-label-sm uppercase tracking-wider text-on-surface-variant">Phone / WhatsApp</dt><dd className="mono mt-0.5 text-sm text-on-surface">{user?.phone}</dd></div>
+          <div><dt className="text-label-sm uppercase tracking-wider text-on-surface-variant">Delivery address</dt><dd dir="auto" className="mt-0.5 whitespace-pre-line text-sm text-on-surface">{user?.address || <span className="text-on-surface-variant">Not set — add it so it's ready on your receipts.</span>}</dd></div>
           <button onClick={() => setMode('password')} className="inline-flex items-center gap-2 pt-2 text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface">
             <KeyRound className="h-3.5 w-3.5" /> Change password
           </button>
@@ -101,6 +103,7 @@ function ProfileCard() {
           <Input label="Email" value={user?.email ?? ''} disabled hint="Email cannot be changed." />
           <Input label="Full name" name="name" value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} error={errors.name} />
           <Input label="Phone / WhatsApp" name="phone" type="tel" value={profile.phone} onChange={(e) => setProfile({ ...profile, phone: e.target.value })} error={errors.phone} />
+          <Textarea label="Delivery address" name="address" rows={2} maxLength={300} dir="auto" placeholder="Street, building, area, city" value={profile.address} onChange={(e) => setProfile({ ...profile, address: e.target.value })} error={errors.address} />
           <Button type="submit" fullWidth loading={saving}>Save profile</Button>
         </form>
       )}

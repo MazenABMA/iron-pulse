@@ -44,7 +44,7 @@ export default function App() {
                     <Route index element={<HomePage />} />
                     <Route path="products" element={<ProductsPage />} />
                     <Route path="products/:id" element={<ProductDetailPage />} />
-                    <Route path="cart" element={<CartPage />} />
+                    <Route path="cart" element={<RequireAuth><CartPage /></RequireAuth>} />
                     <Route path="account" element={<RequireAuth><AccountPage /></RequireAuth>} />
                     <Route path="account/orders" element={<Navigate to="/account" replace />} />
                     <Route path="account/orders/:id" element={<RequireAuth><OrderDetailPage /></RequireAuth>} />

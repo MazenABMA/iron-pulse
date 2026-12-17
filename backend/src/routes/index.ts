@@ -17,7 +17,7 @@ import {
   updateProfileSchema,
 } from '../validators/auth';
 import { categorySchema, productSchema } from '../validators/catalog';
-import { cartItemSchema, cartMergeSchema, cartQuantitySchema, createOrderSchema, orderStatusSchema } from '../validators/order';
+import { cartItemSchema, cartQuantitySchema, createOrderSchema, orderStatusSchema } from '../validators/order';
 import { settingsSchema } from '../validators/settings';
 
 export const router = Router();
@@ -48,7 +48,6 @@ router.post('/cart/items', requireAuth, validateBody(cartItemSchema), cart.addIt
 router.patch('/cart/items/:productId', requireAuth, validateBody(cartQuantitySchema), cart.setQuantity);
 router.delete('/cart/items/:productId', requireAuth, cart.removeItem);
 router.delete('/cart', requireAuth, cart.clearCart);
-router.post('/cart/merge', requireAuth, validateBody(cartMergeSchema), cart.mergeCart);
 
 // ---------- Orders (owner or admin) ----------
 router.post('/orders', requireAuth, orderLimiter, validateBody(createOrderSchema), orders.createOrder);

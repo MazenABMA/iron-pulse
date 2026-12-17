@@ -88,6 +88,10 @@ function OrderPanel({ id, onClose, onUpdated }: { id: string; onClose: () => voi
       <div className="mt-4 rounded border border-outline-variant bg-surface-lowest p-4">
         <p className="font-semibold text-on-surface">{o.customerName}</p>
         <p className="mt-0.5 break-all text-xs text-on-surface-variant">{o.customerEmail} · <span className="mono">{o.customerPhone}</span></p>
+        <p dir="auto" className="mt-2 whitespace-pre-line text-xs text-on-surface">
+          <span className="text-label-sm uppercase tracking-wider text-on-surface-variant">Address · </span>
+          {o.customerAddress || '—'}
+        </p>
         {data.customer && (
           <Link to={`/admin/customers/${data.customer.id}`} className="mt-2 inline-flex items-center gap-1 text-label-sm uppercase tracking-wider text-on-primary-container hover:text-white">
             Customer profile <ExternalLink className="h-3 w-3" />

@@ -17,7 +17,7 @@ const LINKS = [
 
 export function Navbar() {
   const { user, isAdmin, logout } = useAuth();
-  const { cart, setDrawerOpen } = useCart();
+  const { cart } = useCart();
   const toast = useToast();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -112,10 +112,10 @@ export function Navbar() {
             </div>
           )}
 
-          <button
-            onClick={() => setDrawerOpen(true)}
+          <Link
+            to="/cart"
             className="relative flex h-9 w-9 items-center justify-center rounded border border-outline-variant bg-surface-high text-on-surface transition-colors duration-state hover:border-primary"
-            aria-label={`Open cart (${cart.itemCount} items)`}
+            aria-label={`Cart (${cart.itemCount} items)`}
           >
             <ShoppingBag className="h-4 w-4" />
             <AnimatePresence>
@@ -132,7 +132,7 @@ export function Navbar() {
                 </motion.span>
               )}
             </AnimatePresence>
-          </button>
+          </Link>
 
           <button onClick={() => setMobileOpen((o) => !o)} className="flex h-9 w-9 items-center justify-center rounded border border-outline-variant text-on-surface md:hidden" aria-label="Toggle menu" aria-expanded={mobileOpen}>
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}

@@ -21,7 +21,7 @@ export function OrderFlowLayout() {
           <span className="mono text-right text-[11px] uppercase text-on-surface-variant">No online payment</span>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl px-4 pb-16 pt-6">
+      <main className="mx-auto max-w-4xl px-4 pb-16 pt-6">
         <Outlet />
       </main>
     </div>

@@ -7,6 +7,7 @@ export interface User {
   name: string;
   email: string;
   phone: string;
+  address: string | null;
   role: Role;
   createdAt: string;
 }
@@ -63,6 +64,7 @@ export interface Order {
   customerName: string;
   customerEmail: string;
   customerPhone: string;
+  customerAddress: string | null;
   subtotal: number;
   total: number;
   currency: string;

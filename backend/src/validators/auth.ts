@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { emailField, nameField, passwordField, phoneField } from './common';
+import { addressField, emailField, nameField, passwordField, phoneField } from './common';
 
 // .strict() rejects unknown keys — e.g. a client trying to send { role: "ADMIN" }.
 export const registerSchema = z
@@ -7,6 +7,7 @@ export const registerSchema = z
     name: nameField,
     email: emailField,
     phone: phoneField,
+    address: addressField,
     password: passwordField,
     confirmPassword: z.string(),
   })
@@ -28,7 +29,10 @@ export const resetPasswordSchema = z
   .strict()
   .refine((d) => d.password === d.confirmPassword, { message: 'Passwords do not match', path: ['confirmPassword'] });
 
-export const updateProfileSchema = z.object({ name: nameField, phone: phoneField }).strict();
+// Address is optional here so accounts created before it existed (and admins) can still save their profile.
+export const updateProfileSchema = z
+  .object({ name: nameField, phone: phoneField, address: z.union([addressField, z.literal('')]).optional() })
+  .strict();
 
 export const changePasswordSchema = z
   .object({ currentPassword: z.string().min(1).max(128), newPassword: passwordField, confirmPassword: z.string() })

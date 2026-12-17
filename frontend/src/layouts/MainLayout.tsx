@@ -3,7 +3,6 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
-import { CartDrawer } from '../components/layout/CartDrawer';
 
 export function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -29,7 +28,6 @@ export function MainLayout() {
         </motion.main>
       </AnimatePresence>
       <Footer />
-      <CartDrawer />
     </div>
   );
 }

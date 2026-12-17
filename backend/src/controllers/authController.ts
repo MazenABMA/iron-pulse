@@ -14,13 +14,13 @@ const DUMMY_HASH = bcrypt.hashSync('dummy-password-for-timing', 10);
 const sha256 = (s: string) => crypto.createHash('sha256').update(s).digest('hex');
 
 export async function register(req: Request, res: Response) {
-  const { name, email, phone, password } = req.body;
+  const { name, email, phone, address, password } = req.body;
   const exists = await prisma.user.findUnique({ where: { email } });
   if (exists) throw ApiError.conflict('An account with this email already exists');
 
   const passwordHash = await bcrypt.hash(password, env.BCRYPT_ROUNDS);
   // Role is hard-coded: public registration can ONLY create customers.
-  const user = await prisma.user.create({ data: { name, email, phone, passwordHash, role: 'CUSTOMER' } });
+  const user = await prisma.user.create({ data: { name, email, phone, address, passwordHash, role: 'CUSTOMER' } });
   setAuthCookie(res, user.id);
   res.status(201).json({ user: publicUser(user) });
 }
@@ -85,7 +85,11 @@ export async function resetPassword(req: Request, res: Response) {
 export async function updateProfile(req: Request, res: Response) {
   const user = await prisma.user.update({
     where: { id: req.user!.id },
-    data: { name: req.body.name, phone: req.body.phone },
+    data: {
+      name: req.body.name,
+      phone: req.body.phone,
+      ...(req.body.address !== undefined && { address: req.body.address || null }),
+    },
   });
   res.json({ user: publicUser(user) });
 }

@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { Prisma } from '@prisma/client';
+import { Prisma, type User } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { ApiError } from '../utils/ApiError';
 import { Decimal } from '../utils/money';
@@ -10,19 +10,22 @@ import { isEmailConfigured, sendOrderReceiptEmail } from './emailService';
 
 interface CustomerDetails {
   customerName: string;
-  customerEmail: string;
   customerPhone: string;
+  customerAddress: string;
   notes?: string | null;
+  saveToProfile?: boolean;
 }
 
 /**
  * Creates an order request from the user's SERVER-SIDE cart.
  * - Prices and totals are computed here from the database; nothing is taken from the client.
  * - Product names/prices are snapshotted into OrderItem rows.
+ * - The receipt email is the account's own email (never taken from the request body).
  * - INVENTORY IS NEVER TOUCHED: no product row is updated by this function.
  */
-export async function createOrderFromCart(userId: string, details: CustomerDetails) {
+export async function createOrderFromCart(user: User, details: CustomerDetails) {
   const settings = await getSettings();
+  const userId = user.id;
 
   for (let attempt = 0; attempt < 5; attempt++) {
     const orderReference = generateOrderReference();
@@ -55,8 +58,9 @@ export async function createOrderFromCart(userId: string, details: CustomerDetai
             orderReference,
             userId,
             customerName: details.customerName,
-            customerEmail: details.customerEmail,
+            customerEmail: user.email,
             customerPhone: details.customerPhone,
+            customerAddress: details.customerAddress,
             notes: details.notes || null,
             subtotal,
             total: subtotal, // no taxes/shipping/payment online — the company confirms the final amount
@@ -67,6 +71,9 @@ export async function createOrderFromCart(userId: string, details: CustomerDetai
         });
 
         await tx.cartItem.deleteMany({ where: { userId } });
+        if (details.saveToProfile) {
+          await tx.user.update({ where: { id: userId }, data: { phone: details.customerPhone, address: details.customerAddress } });
+        }
         return order;
       });
     } catch (err) {

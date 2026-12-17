@@ -52,27 +52,3 @@ export async function clearCart(req: Request, res: Response) {
   await prisma.cartItem.deleteMany({ where: { userId: req.user!.id } });
   res.json({ cart: await getCart(req.user!.id) });
 }
-
-/** Merges a guest (localStorage) cart into the server cart after login. Unknown/unavailable products are skipped. */
-export async function mergeCart(req: Request, res: Response) {
-  const userId = req.user!.id;
-  const items = req.body.items as { productId: string; quantity: number }[];
-  if (items.length) {
-    const products = await prisma.product.findMany({
-      where: { id: { in: items.map((i) => i.productId) }, isAvailable: true },
-      select: { id: true },
-    });
-    const valid = new Set(products.map((p) => p.id));
-    for (const it of items) {
-      if (!valid.has(it.productId)) continue;
-      const existing = await prisma.cartItem.findUnique({ where: { userId_productId: { userId, productId: it.productId } } });
-      const qty = Math.min(MAX_QTY, (existing?.quantity ?? 0) + it.quantity);
-      await prisma.cartItem.upsert({
-        where: { userId_productId: { userId, productId: it.productId } },
-        update: { quantity: qty },
-        create: { userId, productId: it.productId, quantity: qty },
-      });
-    }
-  }
-  res.json({ cart: await getCart(userId) });
-}

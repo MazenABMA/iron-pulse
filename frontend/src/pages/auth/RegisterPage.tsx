@@ -7,7 +7,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { isEmail, isPhone, passwordIssues, passwordStrength } from '../../utils/validation';
 import { cn } from '../../utils/format';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Field';
+import { Input, Textarea } from '../../components/ui/Field';
 import { Alert } from '../../components/ui/Feedback';
 import { AuthShell } from './AuthShell';
 import { safeNext } from './LoginPage';
@@ -35,11 +35,11 @@ export default function RegisterPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
-  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', confirmPassword: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', address: '', password: '', confirmPassword: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -47,6 +47,7 @@ export default function RegisterPage() {
     if (form.name.trim().length < 2) errs.name = 'Enter your full name';
     if (!isEmail(form.email)) errs.email = 'Enter a valid email address';
     if (!isPhone(form.phone)) errs.phone = 'Enter a valid phone number';
+    if (form.address.trim().length < 5) errs.address = 'Enter your full delivery address';
     const pi = passwordIssues(form.password);
     if (pi) errs.password = pi;
     if (form.password !== form.confirmPassword) errs.confirmPassword = 'Passwords do not match';
@@ -55,7 +56,7 @@ export default function RegisterPage() {
     if (Object.keys(errs).length) return;
     setLoading(true);
     try {
-      const user = await register({ ...form, name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim() });
+      const user = await register({ ...form, name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim(), address: form.address.trim() });
       toast.success(`Welcome to Iron Pulse, ${user.name.split(' ')[0]}`);
       navigate(next ?? '/products', { replace: true });
     } catch (err) {
@@ -76,6 +77,18 @@ export default function RegisterPage() {
           <Input label="Email" type="email" name="email" autoComplete="email" value={form.email} onChange={set('email')} error={errors.email} />
           <Input label="Phone / WhatsApp" type="tel" name="phone" autoComplete="tel" placeholder="+1 555 123 4567" value={form.phone} onChange={set('phone')} error={errors.phone} />
         </div>
+        <Textarea
+          label="Delivery address"
+          name="address"
+          autoComplete="street-address"
+          rows={2}
+          maxLength={300}
+          placeholder="Street, building, area, city"
+          value={form.address}
+          onChange={set('address')}
+          error={errors.address}
+          hint="Printed on your order receipts. You can change it later in your account."
+        />
         <div>
           <Input label="Password" type="password" name="password" autoComplete="new-password" value={form.password} onChange={set('password')} error={errors.password} hint="8+ characters with upper & lower case letters and a number." />
           <StrengthMeter password={form.password} />

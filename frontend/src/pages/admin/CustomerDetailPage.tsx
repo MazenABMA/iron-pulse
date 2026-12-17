@@ -29,6 +29,7 @@ export default function CustomerDetailPage() {
         <div className="h-fit space-y-4 rounded border border-outline-variant bg-surface-container p-5">
           <div><p className="text-label-sm uppercase tracking-wider text-on-surface-variant">Email</p><a href={`mailto:${c.email}`} className="mt-0.5 flex items-center gap-2 break-all text-sm hover:text-accent"><Mail className="h-3.5 w-3.5 shrink-0" /> {c.email}</a></div>
           <div><p className="text-label-sm uppercase tracking-wider text-on-surface-variant">Phone / WhatsApp</p><p className="mono mt-0.5 flex items-center gap-2 text-sm"><Phone className="h-3.5 w-3.5" /> {c.phone}</p></div>
+          <div><p className="text-label-sm uppercase tracking-wider text-on-surface-variant">Address</p><p dir="auto" className="mt-0.5 whitespace-pre-line text-sm">{c.address || '—'}</p></div>
           {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-label-md uppercase tracking-wider text-success-on hover:text-white"><MessageCircle className="h-4 w-4" /> Message on WhatsApp</a>}
           <div className="grid grid-cols-2 gap-3 border-t border-outline-variant pt-4">
             <div><p className="text-label-sm uppercase tracking-wider text-on-surface-variant">Requests</p><p className="mono text-2xl">{orders.length}</p></div>

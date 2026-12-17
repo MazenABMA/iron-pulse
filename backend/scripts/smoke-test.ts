@@ -55,17 +55,17 @@ async function main() {
 
   // --- Registration & roles
   let r = await cust.req('POST', '/api/auth/register', {
-    name: 'Mallory', email: `m${stamp}@test.dev`, phone: '+15550001', password: pw, confirmPassword: pw, role: 'ADMIN',
+    name: 'Mallory', email: `m${stamp}@test.dev`, phone: '+15550001', address: '12 Test Street, Cairo', password: pw, confirmPassword: pw, role: 'ADMIN',
   });
   check('register rejects a role field (no self-promotion)', r.status === 400, r.data);
   r = await cust.req('POST', '/api/auth/register', { name: 'Test', email: `bad`, phone: 'x', password: 'weak', confirmPassword: 'nope' });
   check('register validates input', r.status === 400 && r.data.error.details.fields.email);
-  r = await cust.req('POST', '/api/auth/register', { name: 'Test Customer', email: `c${stamp}@test.dev`, phone: '+1 555 0100', password: pw, confirmPassword: pw });
+  r = await cust.req('POST', '/api/auth/register', { name: 'Test Customer', email: `c${stamp}@test.dev`, phone: '+1 555 0100', address: '12 Test Street, Cairo', password: pw, confirmPassword: pw });
   check('register customer', r.status === 201 && r.data.user.role === 'CUSTOMER', r.data);
   check('session cookie is set', cust.cookie.length > 20);
-  r = await anon.req('POST', '/api/auth/register', { name: 'Dup', email: `c${stamp}@test.dev`, phone: '+15550100', password: pw, confirmPassword: pw });
+  r = await anon.req('POST', '/api/auth/register', { name: 'Dup', email: `c${stamp}@test.dev`, phone: '+15550100', address: '12 Test Street, Cairo', password: pw, confirmPassword: pw });
   check('duplicate email rejected', r.status === 409);
-  await other.req('POST', '/api/auth/register', { name: 'Other Customer', email: `o${stamp}@test.dev`, phone: '+15550200', password: pw, confirmPassword: pw });
+  await other.req('POST', '/api/auth/register', { name: 'Other Customer', email: `o${stamp}@test.dev`, phone: '+15550200', address: '12 Test Street, Cairo', password: pw, confirmPassword: pw });
 
   // --- Authorization
   check('anonymous cannot read cart', (await anon.req('GET', '/api/cart')).status === 401);
@@ -96,20 +96,27 @@ async function main() {
 
   // --- Order
   const before = (await anon.req('GET', `/api/products/${avail[0].id}`)).data.product;
-  r = await cust.req('POST', '/api/orders', { customerName: 'Test Customer', customerEmail: `c${stamp}@test.dev`, customerPhone: '+15550100', total: 1 });
+  r = await cust.req('POST', '/api/orders', { customerName: 'Test Customer', customerPhone: '+15550100', customerAddress: '12 Test Street, Cairo', total: 1 });
   check('order rejects client-sent totals', r.status === 400);
-  r = await cust.req('POST', '/api/orders', { customerName: 'Test Customer', customerEmail: `c${stamp}@test.dev`, customerPhone: '+15550100' });
+  r = await cust.req('POST', '/api/orders', { customerName: 'Test Customer', customerPhone: '+15550100', customerAddress: '12 Test Street, Cairo', customerEmail: 'attacker@evil.dev' });
+  check('order rejects a client-chosen receipt email', r.status === 400);
+  r = await cust.req('POST', '/api/orders', { customerName: 'Test Customer', customerPhone: '+15550100' });
+  check('order requires an address', r.status === 400 && Boolean(r.data?.error?.details?.fields?.customerAddress), r.data);
+  r = await cust.req('POST', '/api/orders', { customerName: 'Test Customer', customerPhone: '+15550100', customerAddress: 'شارع التحرير 12، الدقي، الجيزة', saveToProfile: true });
   check('create order', r.status === 201, r.data);
   const order = r.data.order;
   check('order reference format', /^IP-\d{8}-[A-Z2-9]{6}$/.test(order.orderReference), order.orderReference);
   check('order total computed by server', order.total === expected, { got: order.total, expected });
   check('order status PENDING', order.status === 'PENDING');
+  check('receipt email is the account email', order.customerEmail === `c${stamp}@test.dev`, order.customerEmail);
+  check('order stores the delivery address', order.customerAddress === 'شارع التحرير 12، الدقي، الجيزة', order.customerAddress);
+  check('address saved to profile when asked', (await cust.req('GET', '/api/auth/me')).data.user.address === order.customerAddress);
   check('whatsapp url uses wa.me', !order.whatsappUrl || order.whatsappUrl.startsWith('https://wa.me/'));
   console.log(`    email: ${JSON.stringify(r.data.email)}`);
   check('cart cleared after order', (await cust.req('GET', '/api/cart')).data.cart.items.length === 0);
   const after = (await anon.req('GET', `/api/products/${avail[0].id}`)).data.product;
   check('product untouched by order (no inventory change)', after.updatedAt === before.updatedAt && after.isAvailable === before.isAvailable);
-  check('empty cart cannot be ordered', (await cust.req('POST', '/api/orders', { customerName: 'Test Customer', customerEmail: `c${stamp}@test.dev`, customerPhone: '+15550100' })).status === 400);
+  check('empty cart cannot be ordered', (await cust.req('POST', '/api/orders', { customerName: 'Test Customer', customerPhone: '+15550100', customerAddress: 'شارع التحرير 12، الدقي، الجيزة', saveToProfile: true })).status === 400);
 
   r = await cust.req('GET', `/api/orders/${order.id}/pdf`);
   check('owner downloads PDF', r.status === 200 && Buffer.isBuffer(r.data) && r.data.subarray(0, 4).toString() === '%PDF');

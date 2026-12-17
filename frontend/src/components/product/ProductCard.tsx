@@ -13,7 +13,7 @@ import { Skeleton } from '../ui/Feedback';
 
 /** Stitch product card: image, category label, name + mono price, description, ADD TO CART + Details. */
 export function ProductCard({ product, index = 0, compact = false }: { product: Product; index?: number; compact?: boolean }) {
-  const { add, pendingIds, setDrawerOpen } = useCart();
+  const { add, pendingIds } = useCart();
   const { settings } = useSettings();
   const toast = useToast();
   const [added, setAdded] = useState(false);
@@ -22,11 +22,10 @@ export function ProductCard({ product, index = 0, compact = false }: { product: 
 
   const onAdd = async () => {
     try {
-      await add(product, 1);
+      if (!(await add(product, 1))) return;
       setAdded(true);
       setTimeout(() => setAdded(false), 1400);
       toast.success('Added to cart', product.name);
-      setDrawerOpen(true);
     } catch (err) {
       toast.error('Could not add to cart', err instanceof ApiError ? err.message : undefined);
     }

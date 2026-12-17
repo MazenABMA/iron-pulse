@@ -16,7 +16,7 @@ UI follows the Stitch design system in [`docs/stitch-design-system.md`](docs/sti
 
 ## Features
 
-**Customers:** register / login (with "remember me") / forgot + reset password · browse, search, filter and sort products · product details with related products · animated cart drawer + cart page (guest cart in localStorage, merged into the server cart on login; server-side cart for signed-in users) · 4-step order-request flow (review → customer info → PDF receipt → WhatsApp send) · PDF download, email delivery with retry · account page with profile edit, password change and order-request history.
+**Customers:** register / login (with "remember me") / forgot + reset password · browse, search, filter and sort products · product details with related products · cart saved to the account (visitors are asked to log in first, and the item they picked is added right after) · 3-step order flow: **Cart → Your details** (name, phone, delivery address; receipt email = account email) **→ Receipt & WhatsApp** · phone-sized PDF receipt with the customer's details, downloadable, emailed, and on phones shareable straight to WhatsApp through the share sheet · account page with profile (incl. delivery address), password change and order history.
 
 **Admin:** dashboard (totals, pending requests, status breakdown, recent orders/products) · product CRUD with image upload, availability and featured toggles · categories CRUD · order requests with status tabs, search, detail panel, status updates, PDF download, email resend · customers list + detail with order history · settings (WhatsApp number, company name/email/phone/address, currency, tagline, about text, logo).
 
@@ -93,6 +93,7 @@ Edit `backend/.env`:
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_NAME` / `ADMIN_PHONE` | First admin account (seed only) |
 | `COMPANY_WHATSAPP` | Main WhatsApp number, digits with country code (e.g. `15551234567`) — editable later in Admin → Settings |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Email delivery |
+| `TIMEZONE` | Time zone for dates printed on receipts, e.g. `Africa/Cairo` (default `UTC`) |
 | `SEED_DEMO_DATA` | `true` to create 5 demo categories + 12 demo products |
 | `TRUST_PROXY` | `true` behind Nginx/Render/Railway etc. |
 | `FRONTEND_DIST` | Optional: `../frontend/dist` to serve the built SPA from Express |
@@ -168,7 +169,7 @@ In production the session cookie is `HttpOnly; Secure; SameSite=Lax`.
 | `POST /api/auth/register` · `login` · `logout` · `forgot-password` · `reset-password` | public | Auth |
 | `GET /api/auth/me`, `PATCH /api/auth/profile`, `POST /api/auth/change-password` | user | Session & profile |
 | `GET /api/products`, `/api/products/:id`, `/api/categories`, `/api/settings/public` | public | Catalog (`search`, `category`, `sort`, `page`, `featured`) |
-| `GET/DELETE /api/cart`, `POST /api/cart/items`, `PATCH/DELETE /api/cart/items/:productId`, `POST /api/cart/merge` | user | Server cart |
+| `GET/DELETE /api/cart`, `POST /api/cart/items`, `PATCH/DELETE /api/cart/items/:productId` | user | Server cart |
 | `POST /api/orders`, `GET /api/orders`, `GET /api/orders/:id`, `GET /api/orders/:id/pdf`, `POST /api/orders/:id/resend-email` | owner / admin | Order requests |
 | `/api/admin/stats`, `/products`, `/categories`, `/orders`, `/customers`, `/settings` | admin | Admin console |
 
@@ -178,6 +179,8 @@ In production the session cookie is `HttpOnly; Secure; SameSite=Lax`.
 
 - **Order reference format** is `IP-YYYYMMDD-XXXXXX` (random, unambiguous characters) rather than a sequential `IP-2026-0842`, so references cannot be guessed or enumerated.
 - **Total = subtotal.** No taxes or shipping are calculated online; the team confirms the final amount on WhatsApp (stated on the receipt).
+- **Receipt format:** a single narrow page (≈120 mm wide, height grows with the order) designed to be read on a phone inside WhatsApp. It shows the receipt number, date, the customer's name, account email, phone and delivery address, the items, the total and the WhatsApp number. Fonts (DejaVu, in `backend/assets/fonts`) cover Arabic, and Arabic names and addresses are laid out right-to-left.
+- **Sending on WhatsApp:** on phones the "Share PDF to WhatsApp" button hands the PDF file itself to WhatsApp through the system share sheet (the customer picks the chat). Everywhere, "Open chat" opens `wa.me` with the message prefilled and the customer attaches the downloaded PDF. WhatsApp never receives the file automatically.
 - **Currency** comes from Settings (default `USD`) and is stored on each order so receipts stay consistent.
 - **Unavailable products** remain visible but cannot be added to carts. An order containing an unavailable item is blocked until it is removed. This comes from the admin's manual availability flag, not from stock calculations.
 - **Deleting a product** removes it from carts; past orders keep their snapshot (their `productId` becomes `null`).

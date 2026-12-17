@@ -18,7 +18,7 @@ async function findAuthorizedOrder(req: Request) {
 }
 
 export async function createOrder(req: Request, res: Response) {
-  const order = await createOrderFromCart(req.user!.id, req.body);
+  const order = await createOrderFromCart(req.user!, req.body);
 
   let pdfReady = true;
   try {

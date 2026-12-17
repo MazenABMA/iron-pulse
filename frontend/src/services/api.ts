@@ -49,13 +49,18 @@ export const api = {
 export const assetUrl = (p: string | null | undefined) => (p ? (p.startsWith('http') ? p : `${API_BASE}${p}`) : null);
 
 /** Downloads an authorized file (e.g. PDF receipt) via fetch so the auth cookie is used. */
-export async function downloadFile(path: string, fileName: string) {
+/** Fetches an authorized file (e.g. a receipt PDF) as a Blob. */
+export async function fetchBlob(path: string): Promise<Blob> {
   const res = await fetch(`${API_BASE}/api${path}`, { credentials: 'include' });
   if (!res.ok) {
     const data = await res.json().catch(() => null);
     throw new ApiError(res.status, data?.error?.message ?? 'Download failed');
   }
-  const blob = await res.blob();
+  return res.blob();
+}
+
+/** Saves a Blob through the browser's download prompt. */
+export function saveBlob(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -64,6 +69,10 @@ export async function downloadFile(path: string, fileName: string) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+export async function downloadFile(path: string, fileName: string) {
+  saveBlob(await fetchBlob(path), fileName);
 }
 
 export const toQuery = (params: Record<string, string | number | boolean | undefined | null>) => {

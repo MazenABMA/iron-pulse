@@ -57,7 +57,7 @@ export async function sendOrderReceiptEmail(order: Order & { items: OrderItem[] 
   const rows = order.items
     .map(
       (i) => `<tr>
-        <td style="padding:10px 0;border-bottom:1px solid #262B34;color:#e8e8ea">${esc(i.productName)}</td>
+        <td dir="auto" style="padding:10px 0;border-bottom:1px solid #262B34;color:#e8e8ea">${esc(i.productName)}</td>
         <td style="padding:10px 0;border-bottom:1px solid #262B34;color:#b9b9be;text-align:center">${i.quantity}</td>
         <td style="padding:10px 0;border-bottom:1px solid #262B34;color:#fff;text-align:right">${money(i.lineTotal)}</td></tr>`,
     )
@@ -74,6 +74,17 @@ export async function sendOrderReceiptEmail(order: Order & { items: OrderItem[] 
       ${rows}
       <tr><td colspan="2" style="padding:14px 0;font-weight:700;letter-spacing:2px;color:#fff">GRAND TOTAL</td>
           <td style="padding:14px 0;text-align:right;font-weight:700;font-size:18px;color:#fff">${money(order.total)}</td></tr>
+    </table>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px;font-size:13px;line-height:1.6;color:#c9c9ce">
+      <tr><td colspan="2" style="font-size:10px;letter-spacing:2px;color:#8a8a8f;padding-bottom:6px">CUSTOMER DETAILS</td></tr>
+      ${[
+        ['Name', order.customerName],
+        ['Email', order.customerEmail],
+        ['Phone', order.customerPhone],
+        ['Address', order.customerAddress || '—'],
+      ]
+        .map(([k, v]) => `<tr><td style="width:90px;color:#8a8a8f;vertical-align:top;padding:2px 0">${k}</td><td dir="auto" style="color:#e8e8ea;padding:2px 0">${esc(v)}</td></tr>`)
+        .join('')}
     </table>
     <div style="margin:20px 0;padding:14px 16px;background:#1c1c1f;border-left:3px solid #DC2626;font-size:13px;line-height:1.6;color:#c9c9ce">
       <strong style="color:#fff">Next step:</strong> send the attached PDF to us on WhatsApp so our team can confirm availability and delivery.
@@ -93,6 +104,7 @@ export async function sendOrderReceiptEmail(order: Order & { items: OrderItem[] 
     text:
       `Hi ${order.customerName},\n\nWe received your order request #${order.orderReference}. ` +
       `Total: ${money(order.total)}. Your PDF receipt is attached.\n\n` +
+      `Name: ${order.customerName}\nPhone: ${order.customerPhone}\nAddress: ${order.customerAddress || '-'}\n\n` +
       `Next step: send the PDF to us on WhatsApp${wa ? `: ${wa}` : ''}.\n` +
       'This is an order request — no payment has been taken and the order is not yet confirmed.\n',
     html: layout(settings, 'Order request received', body),
