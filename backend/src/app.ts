@@ -54,14 +54,17 @@ export function createApp() {
   app.use('/api', apiLimiter, originCheck, loadUser, router);
   app.use('/api', notFoundHandler);
 
-  // Optional: serve the built React app from the same origin in production.
-  if (env.FRONTEND_DIST) {
-    const dist = path.resolve(paths.root, env.FRONTEND_DIST);
+  // Serve the built React app from the same origin. In production the default is ../frontend/dist,
+  // so a single service (e.g. on Render) works without extra settings; FRONTEND_DIST overrides it.
+  const distSetting = env.FRONTEND_DIST || (isProd ? '../frontend/dist' : '');
+  if (distSetting) {
+    const dist = path.resolve(paths.root, distSetting);
     if (fs.existsSync(path.join(dist, 'index.html'))) {
       app.use(express.static(dist, { index: false, maxAge: isProd ? '1h' : 0 }));
       app.get(/^\/(?!api|uploads|static).*/, (_req, res) => res.sendFile(path.join(dist, 'index.html')));
+      console.log(`[app] serving website from ${dist}`);
     } else {
-      console.warn(`[app] FRONTEND_DIST set but ${dist}/index.html not found`);
+      console.warn(`[app] website build not found at ${dist}/index.html — run the frontend build`);
     }
   }
 
