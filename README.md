@@ -128,6 +128,18 @@ It checks registration, role protection, CSRF origin rejection, cart pricing, se
 
 ## Production deployment
 
+### Render (free plan)
+
+`render.yaml` describes one web service that serves both the website and the API.
+
+1. Create a free PostgreSQL database (Neon, Supabase or Render Postgres) and copy its connection string.
+2. In Render choose **New → Blueprint**, pick this repository, and fill in the values it asks for: `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` (8+ characters with upper and lower case letters and a number), company email and WhatsApp number, and SMTP settings.
+   - Using an existing **Web Service** instead? Set **Build Command** to `npm install && npm run build`, **Start Command** to `npm run start:render`, and add the same environment variables plus `NODE_ENV=production`, `TRUST_PROXY=true`, `FRONTEND_DIST=../frontend/dist` and a random `JWT_SECRET` (32+ characters).
+3. Each start applies migrations and runs the seed (it never overwrites the admin password). `FRONTEND_URL` and `API_PUBLIC_URL` default to the service's own `onrender.com` address; set them only if you add a custom domain.
+4. Free-plan limits: the service sleeps after about 15 idle minutes (the next visit takes 30–60 s), and its disk is **not permanent**. Product photos uploaded in the admin are lost on restart or redeploy, while receipt PDFs are recreated from the database automatically. Keep product photos small in number or move to a paid disk or image storage before going live.
+
+### Any other server
+
 1. Provision PostgreSQL and set `NODE_ENV=production`, a strong `JWT_SECRET`, the real `FRONTEND_URL` (https), SMTP credentials and `TRUST_PROXY=true` if behind a proxy.
 2. Build:
    ```bash

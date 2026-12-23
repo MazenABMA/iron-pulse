@@ -41,7 +41,13 @@ const schema = z.object({
   SMTP_FROM: z.string().optional().default('IRON PULSE <no-reply@ironpulse.example>'),
 });
 
-const parsed = schema.safeParse(process.env);
+// On Render, default the public URLs to the service's own address (RENDER_EXTERNAL_URL) when not set.
+const renderUrl = process.env.RENDER_EXTERNAL_URL;
+const parsed = schema.safeParse({
+  ...process.env,
+  ...(renderUrl && !process.env.FRONTEND_URL && { FRONTEND_URL: renderUrl }),
+  ...(renderUrl && !process.env.API_PUBLIC_URL && { API_PUBLIC_URL: renderUrl }),
+});
 if (!parsed.success) {
   // Only variable names / messages are printed, never values.
   console.error('Invalid environment configuration:');
