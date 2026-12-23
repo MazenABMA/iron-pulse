@@ -9,8 +9,8 @@
     "dev:api": "npm --prefix backend run dev",
     "dev:web": "npm --prefix frontend run dev",
     "build": "npm --prefix backend run build && npm --prefix frontend run build",
-    "start": "npm --prefix backend start",
-    "start:render": "npm --prefix backend run prisma:deploy && npm --prefix backend run seed && npm start",
+    "start": "npm --prefix backend run prisma:deploy && npm --prefix backend run seed && npm --prefix backend start",
+    "start:render": "npm start",
     "test:smoke": "npm --prefix backend run test:smoke"
   },
   "engines": {

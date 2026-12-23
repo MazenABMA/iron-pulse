@@ -102,7 +102,7 @@ Edit `backend/.env`:
 ```bash
 npm run setup
 ```
-This generates the Prisma client, applies the migrations and runs `prisma/seed.ts`, which creates the **first admin** from the `ADMIN_*` variables. That is the only way to create an admin: public registration always creates `CUSTOMER` accounts, and the API rejects any `role` field. The seed is idempotent and never overwrites an existing admin's password.
+This generates the Prisma client, applies the migrations and runs `prisma/seed.ts` (`npm start` also applies migrations and runs the seed before starting, so a new server sets up its own database), which creates the **first admin** from the `ADMIN_*` variables. That is the only way to create an admin: public registration always creates `CUSTOMER` accounts, and the API rejects any `role` field. The seed is idempotent and never overwrites an existing admin's password.
 
 ### 4. Run
 ```bash
